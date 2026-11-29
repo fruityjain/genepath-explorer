@@ -7,14 +7,13 @@ manage datasets, conditions, biospecimens, expression rows and pathway mappings.
 Built for the combined **DBMS + Full Stack** project: Django models/ModelForms/ORM, migrations, MySQL with
 PK/FK/UNIQUE/NOT NULL/DEFAULT/CHECK constraints, role-based access, AJAX with the Fetch API, CSRF protection.
 
-> The guidelines mention SQLite + DB Browser; this version uses **MySQL + MySQL Workbench** instead (as requested).
-> Everything else (12 queries, ER diagram, normalization, roles, AJAX) is unchanged.
+> The guidelines mention SQLite + DB Browser; this version uses **MySQL + MySQL Workbench** instead.
 
 ## Requirements
 * Python 3.10+
 * MySQL Server 8.0.16+ (CHECK constraints are enforced from 8.0.16) and MySQL Workbench
 * Django 5.2 LTS (Django 6 needs MySQL 8.4+)
-* No `db.sqlite3` is used anywhere: the database is MySQL, and `sql/genepath_dump.sql` is the portable copy of it for submission
+* the database is MySQL, and `sql/genepath_dump.sql` is the portable copy of it for submission
 
 ## Setup
 
@@ -69,12 +68,6 @@ Create an admin with `python manage.py createsuperuser` (superusers count as cur
 | `reference_data.html` | `/reference/` | curator only: organisms, platforms, genes |
 | extras | register, pathway list, edit/delete confirmations, 403 page | |
 
-## Verify in MySQL Workbench (DBMS marks)
-1. Connect to `127.0.0.1:3306` as `genepath_user` and open schema **genepath**.
-2. Inspect the 12 application tables and their rows (right-click a table -> *Select Rows*).
-3. Open `sql/queries.sql`, run the queries **one at a time** (select, Ctrl+Enter) and screenshot each result.
-4. *Database -> Reverse Engineer* gives a Workbench EER diagram you can compare with the ER diagram in the separate database report.
-5. Back up first: `mysqldump -u genepath_user -p genepath > backup.sql`. Do not alter Django-managed tables by hand.
 
 ## Tests
 ```bash
