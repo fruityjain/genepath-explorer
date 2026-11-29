@@ -1,0 +1,17 @@
+# virtual environments (any name)
+gp/
+gpro/
+venv/
+.venv/
+env/
+ENV/
+pyvenv.cfg
+# python
+__pycache__/
+*.pyc
+# django / secrets / editors
+staticfiles/
+*.sqlite3
+.env
+.idea/
+.vscode/

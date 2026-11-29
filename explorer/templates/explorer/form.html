@@ -1,0 +1,15 @@
+{% extends "explorer/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ title }}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "explorer/_fields.html" %}
+    <div class="actions">
+      <button class="btn">Save</button>
+      <a class="btn btn-ghost" href="{% url back %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

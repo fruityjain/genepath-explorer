@@ -1,0 +1,31 @@
+{% extends "explorer/base.html" %}
+{% block title %}Reference data{% endblock %}
+{% block content %}
+{% include "explorer/_intro.html" with icon="icon_reference.svg" title="Reference data" text="Reference data are the lookup lists that every dataset relies on: which organisms exist, which measurement platforms are used and which genes are known. Keeping them tidy in one place avoids typos and duplicates." how1="Choose a tab: organisms, platforms or genes." how2="Use the form on the left to add or edit an entry." how3="Use edit on the right to correct an entry. Reference data is never deleted because other tables depend on it." %}
+<div class="tabs">
+  <a class="tab {% if tab == 'organism' %}on{% endif %}" href="?tab=organism">Organisms</a>
+  <a class="tab {% if tab == 'platform' %}on{% endif %}" href="?tab=platform">Platforms</a>
+  <a class="tab {% if tab == 'gene' %}on{% endif %}" href="?tab=gene">Genes</a>
+</div>
+<div class="two-col wide-right">
+  <section class="card">
+    <h2>{% if editing %}Edit{% else %}Add{% endif %} {{ tab }}</h2>
+    <form method="post" novalidate>{% csrf_token %}{% include "explorer/_fields.html" %}
+      <div class="actions"><button class="btn">Save</button>{% if editing %}<a class="btn btn-ghost" href="?tab={{ tab }}">Cancel</a>{% endif %}</div></form>
+  </section>
+  <section class="card">
+    {% if tab == 'gene' %}<form method="get" class="inline-search"><input type="hidden" name="tab" value="gene"><input name="q" value="{{ q }}" placeholder="Filter genes" aria-label="Filter genes"><button class="btn btn-ghost">Go</button></form>{% endif %}
+    <div class="table-wrap"><table>
+      <thead><tr>
+        {% if tab == 'organism' %}<th>Name</th><th>Common</th><th class="num">Taxon ID</th>
+        {% elif tab == 'platform' %}<th>Name</th><th>Technology</th><th>Vendor</th>
+        {% else %}<th>Symbol</th><th>Ensembl</th><th>Organism</th><th>Chr</th>{% endif %}<th></th></tr></thead>
+      <tbody>{% for r in rows %}<tr>
+        {% if tab == 'organism' %}<td>{{ r.name }}</td><td>{{ r.common_name }}</td><td class="num">{{ r.taxonomy_id }}</td>
+        {% elif tab == 'platform' %}<td>{{ r.name }}</td><td>{{ r.technology }}</td><td>{{ r.vendor }}</td>
+        {% else %}<td>{{ r.symbol }}</td><td>{{ r.ensembl_id }}</td><td>{{ r.organism.name }}</td><td>{{ r.chromosome }}</td>{% endif %}
+                <td class="row-actions"><a href="?tab={{ tab }}&edit={{ r.pk }}">edit</a></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted">Nothing here yet.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+{% endblock %}

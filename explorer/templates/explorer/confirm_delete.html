@@ -1,0 +1,16 @@
+{% extends "explorer/base.html" %}
+{% block title %}Confirm delete{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Delete {{ label }}?</h1>
+  <p>This cannot be undone. {{ warning }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="actions">
+      <button class="btn btn-danger">Yes, delete</button>
+      {% if cancel_arg %}<a class="btn btn-ghost" href="{% url cancel cancel_arg %}">Cancel</a>
+      {% else %}<a class="btn btn-ghost" href="{% url cancel %}">Cancel</a>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

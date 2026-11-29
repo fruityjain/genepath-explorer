@@ -1,0 +1,22 @@
+{% extends "explorer/base.html" %}
+{% load static %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-stack">
+  <picture>
+    <source srcset="{% static 'explorer/img/dna.webp' %}" type="image/webp">
+    <img class="auth-photo" src="{% static 'explorer/img/dna.jpg' %}" alt="Close-up of a DNA double helix" width="600" height="338">
+  </picture>
+  <section class="card">
+    <h1>Researcher login</h1>
+    <p class="muted">Use the account given to you by your curator, or <a href="{% url 'register' %}">create one</a>.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "explorer/_fields.html" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="actions"><button class="btn">Sign in</button>
+        <a class="btn btn-ghost" href="{% url 'register' %}">Create account</a></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+<div class="bundle-row {% if form.errors %}has-error{% endif %}" data-row>
+  {% for field in form.visible_fields %}
+  <div class="cell">
+    {% if field.field.widget.input_type != 'checkbox' %}<span class="mlabel">{{ field.label }}</span>{% endif %}
+    {% if field.field.widget.input_type == 'checkbox' %}
+      <label class="chk">{{ field }} <span>{{ field.label }}</span></label>
+    {% else %}
+      {{ field }}
+    {% endif %}
+    {% for e in field.errors %}<small class="err">{{ e }}</small>{% endfor %}
+  </div>
+  {% endfor %}
+  <button type="button" class="row-del" data-del-row aria-label="Remove this row" title="Remove this row">✕</button>
+</div>

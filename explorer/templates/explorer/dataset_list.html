@@ -1,0 +1,44 @@
+{% extends "explorer/base.html" %}
+{% block title %}Datasets{% endblock %}
+{% block content %}
+{% include "explorer/_intro.html" with icon="icon_datasets.svg" title="Expression datasets" text="A dataset is one experiment: a group of samples measured under different conditions, such as healthy versus treated. This page lists every dataset you are allowed to see. Use the filters to narrow the list, then open a dataset to read about its samples and see which genes responded." how1="Filter by organism, platform or a condition name (for example hypoxia)." how2="Click a dataset title to read the full story of the experiment." how3="Use the Genes page to follow one gene across all datasets." %}
+{% if is_curator %}<p><a class="btn" href="{% url 'dataset_new' %}">+ New dataset</a></p>{% endif %}
+
+<form method="get" class="filters card">
+  <div class="field"><label for="q">Search</label><input id="q" name="q" value="{{ sel.q }}" placeholder="Title or accession (GSE…)"></div>
+  <div class="field"><label for="organism">Organism</label>
+    <select id="organism" name="organism"><option value="">All</option>
+      {% for o in organisms %}<option value="{{ o.id }}" {% if sel.organism == o.id|stringformat:"s" %}selected{% endif %}>{{ o.name }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="platform">Platform</label>
+    <select id="platform" name="platform"><option value="">All</option>
+      {% for p in platforms %}<option value="{{ p.id }}" {% if sel.platform == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="condition">Condition</label><input id="condition" name="condition" value="{{ sel.condition }}" placeholder="e.g. hypoxia"></div>
+  <div class="actions"><button class="btn">Filter</button><a class="btn btn-ghost" href="{% url 'dataset_list' %}">Reset</a></div>
+</form>
+
+<p class="muted count">{{ page.paginator.count }} dataset{{ page.paginator.count|pluralize }} found</p>
+
+<div class="grid">
+{% for ds in page %}
+  <article class="card ds">
+    <div class="ds-top"><span class="acc">{{ ds.accession }}</span>
+      {% if ds.status == 'draft' %}<span class="pill pill-warn">draft</span>{% endif %}</div>
+    <h3><a href="{% url 'dataset_detail' ds.pk %}">{{ ds.title }}</a></h3>
+    <p class="muted small">{{ ds.organism.name }} · {{ ds.platform.name }}</p>
+    <div class="stats"><span><b>{{ ds.n_conditions }}</b> conditions</span><span><b>{{ ds.n_specimens }}</b> specimens</span></div>
+  </article>
+{% empty %}
+  <div class="card empty">No datasets match these filters.</div>
+{% endfor %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="pager">
+  {% if page.has_previous %}<a class="btn btn-ghost" href="?page={{ page.previous_page_number }}&q={{ sel.q }}&organism={{ sel.organism }}&platform={{ sel.platform }}&condition={{ sel.condition }}">← Prev</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-ghost" href="?page={{ page.next_page_number }}&q={{ sel.q }}&organism={{ sel.organism }}&platform={{ sel.platform }}&condition={{ sel.condition }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

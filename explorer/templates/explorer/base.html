@@ -1,0 +1,46 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GenePath Explorer{% endblock %} · GenePath</title>
+  <link rel="stylesheet" href="{% static 'explorer/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'home' %}"><span class="helix">⌬</span> GenePath <em>Explorer</em></a>
+  <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" data-nav-toggle>☰</button>
+  <nav class="nav" id="nav">
+    <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="on"{% endif %}>About</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'dataset_list' %}" {% if request.resolver_match.url_name == 'dataset_list' or request.resolver_match.url_name == 'dataset_detail' %}class="on"{% endif %}>Datasets</a>
+    <a href="{% url 'gene_search' %}" {% if request.resolver_match.url_name == 'gene_search' %}class="on"{% endif %}>Genes</a>
+    <a href="{% url 'pathway_list' %}" {% if 'pathway' in request.resolver_match.url_name %}class="on"{% endif %}>Pathways</a>
+    <a href="{% url 'gene_lists' %}" {% if request.resolver_match.url_name == 'gene_lists' %}class="on"{% endif %}>My lists</a>
+    {% if is_curator %}
+      <a href="{% url 'upload_expression' %}" {% if request.resolver_match.url_name == 'upload_expression' %}class="on"{% endif %}>Upload</a>
+      <a href="{% url 'reference_data' %}" {% if request.resolver_match.url_name == 'reference_data' %}class="on"{% endif %}>Reference</a>
+    {% endif %}
+    <span class="who">{{ user.username }} <span class="pill {% if is_curator %}pill-cur{% endif %}">{% if is_curator %}curator{% else %}researcher{% endif %}</span></span>
+    <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="linklike">Log out</button></form>
+    {% else %}
+    <a href="{% url 'login' %}" {% if request.resolver_match.url_name == 'login' %}class="on"{% endif %}>Log in</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main class="wrap{% block wrapclass %}{% endblock %}">
+  {% if messages %}
+  <div class="flashes" role="status">
+    {% for m in messages %}<div class="flash flash-{{ m.level_tag }}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">GenePath Explorer · demonstration data for learning</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="{% static 'explorer/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

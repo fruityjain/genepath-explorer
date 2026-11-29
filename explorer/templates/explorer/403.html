@@ -1,0 +1,9 @@
+{% extends "explorer/base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>403 · Access denied</h1>
+  <p>Your role does not allow this action. Curator access is required for uploads and for editing reference data.</p>
+  <a class="btn" href="{% url 'dataset_list' %}">Back to datasets</a>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "explorer/base.html" %}
+{% block title %}New dataset{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'dataset_list' %}">Datasets</a> / New dataset</div>
+{% include "explorer/_intro.html" with icon="icon_upload.svg" title="New dataset" text="Create the whole experiment on one page: the dataset itself, its conditions, the biospecimens collected for each condition and, if you already have them, the gene measurements. Everything is saved together, so if one row is wrong nothing is stored and the page shows exactly what to fix. Biospecimens and measurements pick their condition from the names you type in step 2." how1="Fill in step 1 (accession and title are required)." how2="Add at least one condition; mark the control group." how3="Add biospecimens and measurements now, or leave them empty and add them later from the dataset page." %}
+
+<form method="post" novalidate id="bundle-form">
+  {% csrf_token %}
+  <section class="card">
+    <h2>1 · Dataset</h2>
+    {% with form=dform %}{% include "explorer/_fields.html" %}{% endwith %}
+  </section>
+
+  <section class="card">
+    <h2>2 · Conditions</h2>
+    <p class="muted small">The groups compared in the experiment, for example <em>Control</em> and <em>Drug A 24h</em>. Names must be unique within the dataset.</p>
+    {% include "explorer/_bundle_rows.html" with fs=cond_fs prefix="cond" kind="cond" add_label="+ Add condition" %}
+  </section>
+
+  <section class="card">
+    <h2>3 · Biospecimens <span class="pill">optional</span></h2>
+    <p class="muted small">Physical samples. Choose the condition each one belongs to; the sample code must be unique within the dataset. Empty rows are ignored.</p>
+    {% include "explorer/_bundle_rows.html" with fs=spec_fs prefix="spec" kind="spec" add_label="+ Add biospecimen" %}
+  </section>
+
+  <section class="card">
+    <h2>4 · Expression measurements <span class="pill">optional</span></h2>
+    <p class="muted small">One row per gene and condition. The gene must belong to the dataset's organism (type to search); p-values must be between 0 and 1.
+      Have hundreds of rows? Save the dataset first, then use <b>Bulk CSV</b> on the Upload page.</p>
+    {% include "explorer/_bundle_rows.html" with fs=res_fs prefix="expr" kind="expr" add_label="+ Add measurement" %}
+  </section>
+
+  <datalist id="cond-names">
+    {% for form in cond_fs %}{% if form.name.value %}<option value="{{ form.name.value }}">{% endif %}{% endfor %}
+  </datalist>
+  <datalist id="gene-options" data-url="{% url 'gene_autocomplete' %}"></datalist>
+
+  <div class="actions sticky-actions">
+    <button class="btn btn-lg">Save dataset and everything above</button>
+    <a class="btn btn-ghost btn-lg" href="{% url 'dataset_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

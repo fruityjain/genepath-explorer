@@ -1,0 +1,61 @@
+{% extends "explorer/base.html" %}
+{% block title %}Upload expression data{% endblock %}
+{% block content %}
+{% include "explorer/_intro.html" with icon="icon_upload.svg" title="Upload expression data" text="This is the curator workspace for adding new science to the repository. Data goes in a fixed order because each part depends on the previous one: first the dataset, then its conditions, then the biospecimens, and finally the expression measurements. For many rows at once, use the bulk CSV tab; the whole file is checked first and rejected with a list of problems if any row is wrong." how1="Tabs 1 to 3: create the dataset, its conditions and the biospecimens." how2="Tab 4 adds a single measurement; Bulk CSV adds hundreds." how3="Check the table at the bottom to confirm what was saved." %}
+
+<div class="tabs" role="tablist">
+  <button class="tab {% if active == 'dataset' %}on{% endif %}" data-tab="dataset" role="tab">1 · Dataset</button>
+  <button class="tab {% if active == 'condition' %}on{% endif %}" data-tab="condition" role="tab">2 · Condition</button>
+  <button class="tab {% if active == 'specimen' %}on{% endif %}" data-tab="specimen" role="tab">3 · Biospecimen</button>
+  <button class="tab {% if active == 'result' %}on{% endif %}" data-tab="result" role="tab">4 · Expression row</button>
+  <button class="tab {% if active == 'csv' %}on{% endif %}" data-tab="csv" role="tab">Bulk CSV</button>
+</div>
+
+<section class="card panel {% if active == 'dataset' %}on{% endif %}" data-panel="dataset">
+  <h2>New dataset</h2>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="form_type" value="dataset">
+    {% with form=form_dataset %}{% include "explorer/_fields.html" %}{% endwith %}
+    <div class="actions"><button class="btn">Save dataset</button></div></form>
+</section>
+
+<section class="card panel {% if active == 'condition' %}on{% endif %}" data-panel="condition">
+  <h2>New experimental condition</h2>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="form_type" value="condition">
+    {% with form=form_condition %}{% include "explorer/_fields.html" %}{% endwith %}
+    <div class="actions"><button class="btn">Save condition</button></div></form>
+</section>
+
+<section class="card panel {% if active == 'specimen' %}on{% endif %}" data-panel="specimen">
+  <h2>New biospecimen</h2>
+  <form method="post" novalidate id="specimen-form">{% csrf_token %}<input type="hidden" name="form_type" value="specimen">
+    {% with form=form_specimen %}{% include "explorer/_fields.html" %}{% endwith %}
+    <div class="actions"><button class="btn">Save biospecimen</button></div></form>
+</section>
+
+<section class="card panel {% if active == 'result' %}on{% endif %}" data-panel="result">
+  <h2>New expression row</h2>
+  <p class="muted small">p-values must be between 0 and 1; the gene must belong to the dataset's organism.</p>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="form_type" value="result">
+    {% with form=form_result %}{% include "explorer/_fields.html" %}{% endwith %}
+    <div class="actions"><button class="btn">Save row</button></div></form>
+</section>
+
+<section class="card panel {% if active == 'csv' %}on{% endif %}" data-panel="csv">
+  <h2>Bulk upload (CSV)</h2>
+  <p class="muted small">Required columns: <code>condition, gene_symbol, expression_value, log2_fold_change, p_value, adj_p_value</code>.
+    If any row is invalid the whole file is rejected and every problem is listed.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}<input type="hidden" name="form_type" value="csv">
+    {% with form=form_csv %}{% include "explorer/_fields.html" %}{% endwith %}
+    <div class="actions"><button class="btn">Validate &amp; import</button></div></form>
+</section>
+
+<section class="card">
+  <h2>Recently added expression rows</h2>
+  <div class="table-wrap"><table><thead><tr><th>Dataset</th><th>Condition</th><th>Gene</th><th class="num">log2FC</th><th class="num">p</th><th></th></tr></thead>
+    <tbody>{% for r in recent %}<tr><td>{{ r.condition.dataset.accession }}</td><td>{{ r.condition.name }}</td><td>{{ r.gene.symbol }}</td>
+      <td class="num">{{ r.log2_fold_change }}</td><td class="num">{{ r.p_value|floatformat:6 }}</td>
+      <td class="row-actions"><a href="{% url 'result_edit' r.pk %}">edit</a> · <a class="danger" href="{% url 'result_delete' r.pk %}">delete</a></td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">Nothing yet.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}
+{% block scripts %}{{ conditions_json|json_script:"conditions-data" }}{% endblock %}

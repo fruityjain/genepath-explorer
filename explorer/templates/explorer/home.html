@@ -1,0 +1,84 @@
+{% extends "explorer/base.html" %}
+{% load static %}
+{% block title %}About{% endblock %}
+{% block wrapclass %} wrap-wide{% endblock %}
+{% block content %}
+<section class="hero hero-center">
+  <span class="eyebrow">Gene expression repository</span>
+  <p style="font-size: 30px;font-weight: bolder;color: teal;">Explore how genes behave across experiments</p>
+  <p style="text-align: justify;">GenePath Explorer is a shared home for gene-expression experiments. Search any gene, see how it changes between
+     conditions, discover the biological pathways it belongs to, and keep your own shortlists of genes to export for analysis.</p>
+  <div class="actions">
+    {% if user.is_authenticated %}
+      <a class="btn btn-lg" href="{% url 'dataset_list' %}">Browse datasets</a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'gene_search' %}">Search a gene</a>
+    {% else %}
+      <a class="btn btn-lg" href="{% url 'login' %}">Log in</a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'register' %}">Create account</a>
+    {% endif %}
+  </div>
+</section>
+<figure class="photo-band">
+  <picture >
+    <source srcset="{% static 'explorer/img/dna.webp' %}" type="image/webp">
+    <img class="hero-img" src="{% static 'explorer/img/dna.jpg' %}" alt="Close-up of a DNA double helix"  loading="lazy">
+  </picture>
+  <figcaption>Every result in this repository starts with the activity of genes written in DNA.</figcaption>
+</figure>
+
+<section class="stat-row" aria-label="Repository at a glance">
+  <div><b>{{ stats.datasets }}</b><span>published datasets</span></div>
+  <div><b>{{ stats.genes }}</b><span>genes catalogued</span></div>
+  <div><b>{{ stats.measurements }}</b><span>expression measurements</span></div>
+  <div><b>{{ stats.pathways }}</b><span>pathways mapped</span></div>
+</section>
+
+<section class="section">
+  <h2 class="center">What is gene expression?</h2>
+  <div class="split">
+    <div>
+      <p>Every cell carries the same DNA, but each cell reads only some of its genes. How strongly a gene is "switched on"
+         is called its <b>expression level</b>. Scientists measure it in experiments, for example comparing healthy tissue
+         with diseased tissue, or cells before and after a drug.</p>
+      <p>Each experiment produces thousands of numbers that usually end up in separate spreadsheets. GenePath Explorer
+         keeps them in one place, so a question such as <em>"what does TP53 do in every experiment we have?"</em>
+         takes seconds instead of days.</p>
+      <p>Genes rarely act alone. A <b>pathway</b> is a group of genes that cooperate in one job, such as repairing DNA or
+         triggering cell death. Linking each gene to its pathways shows what a change in expression might mean.</p>
+    </div>
+    <img src="{% static 'explorer/img/heatmap.svg' %}" alt="Heatmap: genes as rows, conditions as columns, red for up-regulated and blue for down-regulated" width="560" height="330" loading="lazy">
+  </div>
+</section>
+
+
+
+<section class="section">
+  <h2 class="center">What you can do here</h2>
+  <div class="feature-grid">
+    <article class="card feature"><img src="{% static 'explorer/img/icon_datasets.svg' %}" alt="" width="64" height="64">
+      <h3>Browse datasets</h3><p>Filter experiments by organism, platform or condition and read the story of each one: samples, conditions and the most active genes.</p></article>
+    <article class="card feature"><img src="{% static 'explorer/img/icon_search.svg' %}" alt="" width="64" height="64">
+      <h3>Search genes</h3><p>Type a symbol and see its expression in every condition. Filter by fold-change and p-value to keep only meaningful changes.</p></article>
+    <article class="card feature"><img src="{% static 'explorer/img/icon_pathways.svg' %}" alt="" width="64" height="64">
+      <h3>Explore pathways</h3><p>See which genes belong together and jump from a pathway to each member gene's results.</p></article>
+    <article class="card feature"><img src="{% static 'explorer/img/icon_lists.svg' %}" alt="" width="64" height="64">
+      <h3>Save and export lists</h3><p>Collect genes of interest into private lists and download them as a CSV file for your own analysis.</p></article>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="center">How it works</h2>
+  <ol class="flow">
+    <li><b>Browse</b><span>Open a dataset to understand the experiment.</span></li>
+    <li><b>Search</b><span>Look up a gene and set fold-change / p-value filters.</span></li>
+    <li><b>Save</b><span>Add interesting genes to a personal list with one click.</span></li>
+    <li><b>Export</b><span>Download the list as CSV for further work.</span></li>
+  </ol>
+</section>
+
+<section class="cta card">
+  <h2>Ready to explore?</h2>
+  {% if user.is_authenticated %}<a class="btn btn-lg" href="{% url 'dataset_list' %}">Go to datasets</a>
+  {% else %}<a class="btn btn-lg" href="{% url 'login' %}">Log in to start</a>{% endif %}
+</section>
+{% endblock %}

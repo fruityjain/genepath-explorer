@@ -1,0 +1,52 @@
+{% extends "explorer/base.html" %}
+{% block title %}My gene lists{% endblock %}
+{% block content %}
+{% include "explorer/_intro.html" with icon="icon_lists.svg" title="My gene lists" text="A gene list is your private shortlist, for example the genes that reacted strongly in an experiment you care about. Lists belong only to you. Build them from the Genes and Pathways pages, tidy them here, and export them as a CSV file to use in Excel or other analysis tools." how1="Create a list on the left." how2="Add genes here by typing a symbol, or use Save gene on the Genes and Pathways pages." how3="Press Export CSV to download the list with organism and pathway information." %}
+
+<div class="two-col">
+  <aside>
+    <section class="card">
+      <h2>New list</h2>
+      <form method="post" novalidate>{% csrf_token %}{% include "explorer/_fields.html" %}<div class="actions"><button class="btn">Create list</button></div></form>
+    </section>
+    <section class="card">
+      <h2>Your lists</h2>
+      <form method="get" class="inline-search"><input name="q" value="{{ q }}" placeholder="Filter by name" aria-label="Filter lists"><button class="btn btn-ghost">Go</button></form>
+      <ul class="plain lists">
+      {% for l in lists %}
+        <li class="{% if current and current.pk == l.pk %}on{% endif %}"><a href="?list={{ l.pk }}">{{ l.name }}</a> <span class="pill">{{ l.n_genes }}</span></li>
+      {% empty %}<li class="muted">No lists yet — create one above.</li>{% endfor %}
+      </ul>
+    </section>
+  </aside>
+
+  <div>
+  {% if current %}
+    <section class="card">
+      <div class="page-head tight"><div><h2>{{ current.name }}</h2>
+        <p class="muted">{{ current.notes|default:"No notes" }} · <span id="gene-count">{{ items|length }}</span> genes</p></div>
+        <div class="actions">
+          <a class="btn" href="{% url 'gene_list_export' current.pk %}">⬇ Export CSV</a>
+          <a class="btn btn-ghost" href="{% url 'gene_list_edit' current.pk %}">Edit</a>
+          <a class="btn btn-danger-ghost" href="{% url 'gene_list_delete' current.pk %}">Delete</a></div></div>
+
+      <div class="field suggest-host add-gene"><label for="ag">Add a gene</label>
+        <input id="ag" placeholder="Search symbol…" data-autocomplete="{% url 'gene_autocomplete' %}" data-add-to="{{ current.pk }}" data-add-url="{% url 'list_add_gene' %}" autocomplete="off">
+        <ul class="suggest" hidden></ul></div>
+
+      <div class="table-wrap"><table id="items-table">
+        <thead><tr><th>Symbol</th><th>Name</th><th>Organism</th><th>Chr</th><th></th></tr></thead>
+        <tbody>
+        {% for it in items %}
+          <tr><td><a href="{% url 'gene_search' %}?q={{ it.gene.symbol }}&organism={{ it.gene.organism_id }}">{{ it.gene.symbol }}</a></td>
+            <td>{{ it.gene.full_name }}</td><td>{{ it.gene.organism.name }}</td><td>{{ it.gene.chromosome }}</td>
+            <td class="row-actions"><button class="linklike danger js-remove-item" data-url="{% url 'list_remove_gene' it.pk %}">remove</button></td></tr>
+        {% empty %}<tr class="empty-row"><td colspan="5" class="muted">This list is empty. Add genes above or from the Genes and Pathways pages.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+  {% else %}
+    <section class="card empty">Select a list on the left to view, edit and export it.</section>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

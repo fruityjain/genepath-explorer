@@ -1,0 +1,103 @@
+{% extends "explorer/base.html" %}
+{% load static %}
+{% block title %}{{ ds.accession }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'dataset_list' %}">Datasets</a> / {{ ds.accession }}</div>
+
+<section class="intro card">
+  <img class="intro-img" src="{% static 'explorer/img/icon_datasets.svg' %}" alt="" width="84" height="84">
+  <div class="intro-body">
+    <h1>{{ ds.title }} {% if ds.status == 'draft' %}<span class="pill pill-warn">draft</span>{% endif %}</h1>
+    <p class="intro-text">This page tells the story of one experiment, step by step: who and what was studied, how the groups were
+      set up, and which genes responded. Read it from top to bottom, then use <b>Search a gene</b> to follow any gene of interest into other datasets.</p>
+    <p class="muted small">{{ ds.accession }} · {{ ds.organism.name }} ({{ ds.organism.common_name }}) · {{ ds.platform.name }}</p>
+  </div>
+  {% if is_curator %}<div class="actions intro-actions">
+    <a class="btn btn-ghost" href="{% url 'dataset_edit' ds.pk %}">Edit</a>
+    <a class="btn btn-danger-ghost" href="{% url 'dataset_delete' ds.pk %}">Delete</a></div>{% endif %}
+</section>
+
+{% if is_curator %}
+<section class="card curator-bar" aria-label="Add to this dataset">
+  <b>Add to this dataset:</b>
+  <a class="btn btn-ghost btn-sm" href="{% url 'upload_expression' %}?tab=condition&dataset={{ ds.pk }}">+ Condition</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'upload_expression' %}?tab=specimen&dataset={{ ds.pk }}">+ Biospecimen</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'upload_expression' %}?tab=result&dataset={{ ds.pk }}">+ Measurement</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'upload_expression' %}?tab=csv&dataset={{ ds.pk }}">Bulk CSV</a>
+</section>
+{% endif %}
+
+<section class="stat-row small-stats" aria-label="Dataset summary">
+  <div><b>{{ summary.n_conditions }}</b><span>conditions</span></div>
+  <div><b>{{ summary.n_specimens }}</b><span>biospecimens</span></div>
+  <div><b>{{ summary.n_genes }}</b><span>genes measured</span></div>
+  <div><b>{{ summary.n_results }}</b><span>measurements</span></div>
+</section>
+
+<ol class="story">
+  <li>
+    <h2>The experiment</h2>
+    <p>{% if ds.description %}{{ ds.description }}{% else %}No description has been written for this dataset yet.{% endif %}</p>
+    <p>The study uses <b>{{ ds.platform.technology }}</b> on <b>{{ ds.organism.common_name|default:ds.organism.name|lower }}</b>
+      ({{ ds.organism.name }}) samples and has <b>{{ summary.n_conditions }} condition{{ summary.n_conditions|pluralize }}</b>.
+      {% if summary.control %}The group <b>{{ summary.control.name }}</b> is the <em>control</em>: every other group is compared against it.{% endif %}</p>
+  </li>
+
+  <li>
+    <h2>The samples</h2>
+    <p>{{ summary.n_specimens }} biospecimen{{ summary.n_specimens|pluralize }} were collected
+      {% if summary.tissues %}from <b>{{ summary.tissues|join:", "|lower }}</b> tissue{% endif %}
+      {% if summary.first %}between <b>{{ summary.first|date:"j M Y" }}</b> and <b>{{ summary.last|date:"j M Y" }}</b>{% endif %}.
+      Several replicates per condition make the results more trustworthy, because one unusual sample cannot decide the outcome.</p>
+  </li>
+
+  <li>
+    <h2>The conditions</h2>
+    <p class="muted">Each card is one group of samples. Click a condition to show only its genes in the last step.</p>
+    <div class="cond-grid">
+    {% for c in conditions %}
+      <article class="cond {% if c.is_control %}cond-control{% endif %}">
+        <div class="cond-head"><a href="?condition={{ c.id }}#top-genes"><b>{{ c.name }}</b></a>
+          <span class="pill">{% if c.is_control %}control{% else %}treated{% endif %}</span></div>
+        <p>{{ c.description|default:"No description." }}</p>
+        <p class="small muted">{{ c.n_results }} gene measurement{{ c.n_results|pluralize }}</p>
+        <div class="chips">
+          {% for s in c.biospecimens.all %}<span class="chip chip-sm" title="{{ s.get_tissue_display }}, replicate {{ s.replicate_no }}{% if s.collection_date %}, collected {{ s.collection_date }}{% endif %}">{{ s.sample_code }}
+            {% if is_curator %}<a href="{% url 'specimen_edit' s.pk %}" title="Edit">✎</a><a class="danger" href="{% url 'specimen_delete' s.pk %}" title="Delete">✕</a>{% endif %}</span>
+          {% empty %}<span class="muted small">No biospecimens recorded.</span>{% endfor %}
+        </div>
+        {% if is_curator %}<p class="small row-actions-left"><a href="{% url 'condition_edit' c.pk %}">edit condition</a> · <a class="danger" href="{% url 'condition_delete' c.pk %}">delete</a></p>{% endif %}
+      </article>
+    {% empty %}<p class="muted">No conditions defined yet.</p>{% endfor %}
+    </div>
+  </li>
+
+  <li>
+    <h2>What was measured</h2>
+    <p>The activity of <b>{{ summary.n_genes }} gene{{ summary.n_genes|pluralize }}</b> was read on the <b>{{ ds.platform.name }}</b>
+      platform{% if ds.platform.vendor %} ({{ ds.platform.vendor }}){% endif %}. For every gene and condition three numbers are stored:</p>
+    <ul class="plain-list">
+      <li><b>Expression</b> – how strongly the gene is switched on (higher means more active).</li>
+      <li><b>log2 fold change</b> – change compared with the control. +1 means twice as active, −1 means half as active, 0 means no change.</li>
+      <li><b>p-value</b> – how likely the change is just chance. Below 0.05 is usually considered meaningful.</li>
+    </ul>
+  </li>
+
+  <li id="top-genes">
+    <h2>The most active genes {% if cond_id %}<a class="small" href="{% url 'dataset_detail' ds.pk %}#top-genes">(show all conditions)</a>{% endif %}</h2>
+    <p class="muted">Bars show expression level. The badge says how much the gene changed compared with control; a ✓ means the change is statistically significant.</p>
+    <ul class="bars">
+    {% for r in top %}
+      <li>
+        <div class="bar-label"><a href="{% url 'gene_search' %}?q={{ r.gene.symbol }}&organism={{ ds.organism_id }}"><b>{{ r.gene.symbol }}</b></a>
+          <span class="muted small">in {{ r.condition.name }}</span></div>
+        <div class="bar-track"><div class="bar-fill {{ r.direction }}" style="width:{{ r.pct }}%"></div></div>
+        <div class="bar-meta"><span class="num">{{ r.expression_value }}</span>
+          <span class="badge {{ r.direction }}">{% if r.direction == 'up' %}▲ {{ r.fold }}× higher{% elif r.direction == 'down' %}▼ {{ r.fold }}× lower{% else %}≈ unchanged{% endif %}{% if r.significant %} ✓{% endif %}</span>
+          {% if is_curator %}<span class="small"><a href="{% url 'result_edit' r.pk %}">edit</a> · <a class="danger" href="{% url 'result_delete' r.pk %}">delete</a></span>{% endif %}</div>
+      </li>
+    {% empty %}<li class="muted">No expression results yet.</li>{% endfor %}
+    </ul>
+  </li>
+</ol>
+{% endblock %}

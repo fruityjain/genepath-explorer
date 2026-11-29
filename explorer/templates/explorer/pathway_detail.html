@@ -1,0 +1,44 @@
+{% extends "explorer/base.html" %}
+{% block title %}{{ pw.name }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'pathway_list' %}">Pathways</a> / {{ pw.code }}</div>
+<section class="intro card">
+  {% load static %}<img class="intro-img" src="{% static 'explorer/img/icon_pathways.svg' %}" alt="" width="84" height="84">
+  <div class="intro-body">
+    <h1>{{ pw.name }}</h1>
+    <p class="intro-text">{% if pw.description %}{{ pw.description }}{% else %}A group of genes that work together.{% endif %}
+      This page lists the <b>{{ members|length }} gene{{ members|length|pluralize }}</b> mapped to this pathway ({{ pw.code }}, source: {{ pw.source }}).
+      Click a gene to see how active it is in every dataset, or save genes to your own list.</p>
+  </div>
+  {% if is_curator %}<div class="actions intro-actions"><a class="btn btn-ghost" href="{% url 'pathway_edit' pw.pk %}">Edit</a>
+    <a class="btn btn-danger-ghost" href="{% url 'pathway_delete' pw.pk %}">Delete</a></div>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Member genes</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symbol</th><th>Name</th><th>Organism</th><th>Role</th><th></th></tr></thead>
+    <tbody>{% for m in members %}
+      <tr><td><a href="{% url 'gene_search' %}?q={{ m.gene.symbol }}&organism={{ m.gene.organism_id }}">{{ m.gene.symbol }}</a></td>
+        <td>{{ m.gene.full_name }}</td><td>{{ m.gene.organism.name }}</td><td>{{ m.role }}</td>
+        <td class="row-actions">
+          {% if my_lists %}<button class="linklike js-save-gene" data-gene-id="{{ m.gene_id }}" data-select="#pw-list" data-url="{% url 'list_add_gene' %}">★ save</button>{% endif %}
+          {% if is_curator %}<form class="inline" method="post" action="{% url 'pathway_remove_gene' pw.pk m.pk %}">{% csrf_token %}<button class="linklike danger">remove</button></form>{% endif %}
+        </td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">No genes mapped yet.</td></tr>{% endfor %}</tbody></table></div>
+  {% if my_lists %}<div class="save-box under"><label for="pw-list">Save to list:</label>
+    <select id="pw-list">{% for l in my_lists %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select></div>{% endif %}
+</section>
+
+{% if is_curator %}
+<section class="card">
+  <h2>Map a gene to this pathway</h2>
+  <form method="post" action="{% url 'pathway_add_gene' pw.pk %}" class="filters">{% csrf_token %}
+    <div class="field grow suggest-host"><label for="pg">Gene symbol</label>
+      <input id="pg-text" placeholder="Start typing…" data-autocomplete="{% url 'gene_autocomplete' %}" data-fill="#pg-id" autocomplete="off">
+      <input type="hidden" name="gene" id="pg-id"><ul class="suggest" hidden></ul></div>
+    <div class="field"><label for="role">Role</label><input id="role" name="role" value="member"></div>
+    <div class="actions"><button class="btn">Add mapping</button></div></form>
+</section>
+{% endif %}
+{% endblock %}

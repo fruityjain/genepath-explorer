@@ -1,0 +1,17 @@
+{% extends "explorer/base.html" %}
+{% block title %}Pathways{% endblock %}
+{% block content %}
+{% include "explorer/_intro.html" with icon="icon_pathways.svg" title="Pathways" text="A pathway is a team of genes that work together to do one job in the cell, for example repairing DNA damage or controlling cell death. Looking at pathways helps you understand what a list of changed genes might mean biologically." how1="Search for a pathway by name or code." how2="Open a pathway to see its member genes." how3="Save member genes to your own list for later." %}
+{% if is_curator %}<p><a class="btn" href="{% url 'pathway_new' %}">+ New pathway</a></p>{% endif %}
+<form method="get" class="filters card"><div class="field grow"><label for="pq">Search pathways</label>
+  <input id="pq" name="q" value="{{ q }}" placeholder="Name or code"></div>
+  <div class="actions"><button class="btn">Search</button></div></form>
+<div class="grid">
+{% for p in pathways %}
+  <article class="card ds"><div class="ds-top"><span class="acc">{{ p.code }}</span><span class="pill">{{ p.source }}</span></div>
+    <h3><a href="{% url 'pathway_detail' p.pk %}">{{ p.name }}</a></h3>
+    <p class="muted small">{{ p.description|truncatechars:110 }}</p>
+    <div class="stats"><span><b>{{ p.n_genes }}</b> genes</span></div></article>
+{% empty %}<div class="card empty">No pathways found.</div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{# Repeating rows for one formset. Needs: fs, prefix, kind (cond|spec|expr), add_label #}
+<div class="rows rows-{{ kind }}" data-rows>
+  <input type="hidden" name="{{ prefix }}-TOTAL_FORMS" value="{{ fs.total_form_count }}" data-total>
+  <input type="hidden" name="{{ prefix }}-INITIAL_FORMS" value="0">
+  <input type="hidden" name="{{ prefix }}-MIN_NUM_FORMS" value="0">
+  <input type="hidden" name="{{ prefix }}-MAX_NUM_FORMS" value="1000">
+  {% for e in fs.non_form_errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+  <div class="bundle-head" aria-hidden="true">
+    {% for field in fs.empty_form.visible_fields %}<span>{{ field.label }}</span>{% endfor %}<span></span>
+  </div>
+  <div data-rows-body>
+    {% for form in fs %}{% include "explorer/_bundle_row.html" %}{% endfor %}
+  </div>
+  <template data-row-template>{% with form=fs.empty_form %}{% include "explorer/_bundle_row.html" %}{% endwith %}</template>
+  <button type="button" class="btn btn-ghost btn-sm" data-add-row>{{ add_label }}</button>
+</div>
