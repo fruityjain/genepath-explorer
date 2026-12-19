@@ -48,7 +48,7 @@ synthetic demo rows. Later changes to models must still go through `makemigratio
 ### Demo logins (change before deploying!)
 | User | Password | Role |
 |---|---|---|
-| `curator1` | `Demo@12345` | Curator (upload, edit, delete data; add/edit reference data) |
+| `curator1` | `*****` | Curator (upload, edit, delete data; add/edit reference data) |
 | `researcher1` | `Demo@12345` | Researcher (browse, search, personal lists) |
 
 New users who register become researchers. To promote one, change `role` in `user_profile` (or via `/admin/`).
